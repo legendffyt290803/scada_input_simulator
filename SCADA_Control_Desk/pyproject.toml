@@ -1,0 +1,23 @@
+[project]
+name = "cipla-scripts"
+version = "0.1.0"
+description = "Modbus (SCADA) <-> DFleet protocol converter for Cipla WMS"
+requires-python = ">=3.8"
+dependencies = [
+    "pymodbus>=3.6,<3.7",
+    "python-dotenv",
+    "requests",
+    "psutil>=5.9",
+    "windows-curses>=2.3.2; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "flake8",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
