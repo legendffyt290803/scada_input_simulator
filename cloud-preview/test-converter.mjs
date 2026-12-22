@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {planCommand, dispatchToFake} from './converter-core.mjs';
+const cfg={locationMap:{'21':'LG LIFT 2','33':'STAGING PRE','32':'SPM UNLOADING','11':'OCR 1','10031':'1F STORE','10011':'OCR 4'},amrUuids:{1:'TEST-AGV-1',3:'TEST-AGV-3'}};
+const block=(id,type,src,dst,amr=0)=>[id,type,src,0,0,0,dst,1,0,0,amr];
+let p=planCommand(block(8,1,21,33),cfg); assert.equal(p.status,'planned'); assert.equal(p.request.task_template,'1B Pick And Place GF'); assert.equal(JSON.parse(p.request.params)['Drop Station'],'STAGING PRE'); assert.equal(p.request.name,'8 1B Pick And Place GF'); assert.equal('agv_id' in p.request,false);
+assert.equal(planCommand(block(9,1,32,33,1),cfg).request.task_template,'1A Unloading To Staging');
+assert.equal(planCommand(block(10,2,33,11),cfg).request.task_template,'2A Staging To OCR GF');
+assert.equal(planCommand(block(11,2,10031,10011,3),cfg).request.task_template,'2B Staging To OCR 1F');
+assert.equal(planCommand(block(12,1,21,10031),cfg).reason,'different_floors');
+assert.equal(planCommand(block(13,2,21,33),cfg).reason,'unknown_location');
+assert.equal(planCommand(block(14,1,21,33,3),cfg).reason,'amr_not_allowed');
+assert.equal(planCommand(block(15,3,11,33),cfg).status,'unsupported');
+assert.throws(()=>planCommand(block(0,1,21,33),cfg));
+let fake={kind:'local-fake-only',tasks:[]}; assert.equal(dispatchToFake(p,fake).status,'created_in_fake'); assert.equal(dispatchToFake(p,fake).status,'already_in_fake'); assert.equal(fake.tasks.length,1); assert.throws(()=>dispatchToFake(p,{}));
+console.log('11 test groups passed; only local fake used.');
